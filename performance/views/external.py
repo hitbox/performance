@@ -312,6 +312,7 @@ def dump(output, compress):
         if compress:
             filename += '.gz'
 
+        print(f'dumping {filename}')
         columns = [c.name for c in model.__table__.columns]
         objects = db.session.scalars(db.select(model))
 
