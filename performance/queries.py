@@ -15,6 +15,7 @@ from .models import FlightType
 from .models import Leg
 from .models import LegPax
 from .models import LegTimes
+from .models import OriginDelay
 from .models import Report
 from .utils import quarter_of_date
 
@@ -67,6 +68,12 @@ def get_external_stmt(report_date, exclude_leg_state=_exclude_leg_state_default)
 def get_internal_stmt(report_date):
     internal_flights_stmt = (
         db.select(Flight)
+        .options(
+            db.selectinload(Flight.origin_delays)
+                .selectinload(OriginDelay.delay),
+            db.selectinload(Flight.destination_delays)
+                .selectinload(DestinationDelay.delay)
+        )
         .join(Report)
         .where(Report.date == report_date)
     )
