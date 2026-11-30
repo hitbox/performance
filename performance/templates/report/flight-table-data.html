@@ -34,7 +34,7 @@
 <td class="data">{% if flight.show_destination_delays() %}{{ render_delays(flight.destination_delays) }}{% endif %}</td>
 
 
-{#- controllable delays over boolean field -#}
+{#- controllable delays over minutes Yes/boolean field -#}
 {% if include_controllable_columns %}{% for is_over in report.controllable_over_minutes_values(flight) %}<td{% if is_over %} class="data late"{% endif %}>{{ yes(is_over) }}</td>{% endfor %}{% endif %}
 
 {#- weight -#}
