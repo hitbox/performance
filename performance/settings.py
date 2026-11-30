@@ -103,3 +103,12 @@ def show_external_query_statement():
 
 def show_external_query_results():
     return current_app.config.get('SHOW_EXTERNAL_QUERY_RESULTS', False)
+
+def external_uncheck_for_update_to_null():
+    """
+    Automatically uncheck updates that would apply null/None to existing data
+    when updating from external database.
+    
+    Default to False for undefined.
+    """
+    return current_app.config.get('EXTERNAL_UNCHECK_FOR_UPDATE_TO_NULL', False)

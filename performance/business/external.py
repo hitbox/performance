@@ -9,6 +9,7 @@ from itertools import groupby
 from operator import attrgetter
 from types import SimpleNamespace
 
+from performance import settings
 from performance import queries
 from performance.extensions import db
 from performance.models import Flight
@@ -124,6 +125,10 @@ def time_is_changed(report_date, oldtime, newtime):
     return oldtime is None or newtime is not None and oldtime != newtime
 
 def do_update_for(external_flight, internal_flight, attr):
+    """
+    Decide if this update for internal_flight -> external_flight data should be
+    checked for update or not.
+    """
     # Default to whatever the query returned
     result = {
         'do_update': external_flight.do_update,
@@ -131,7 +136,13 @@ def do_update_for(external_flight, internal_flight, attr):
     # auto uncheck updates to if internal flight is cancelled.
     if internal_flight.tail_number == CANCELLED:
         result['do_update'] = False
-        result['do_update_explanation'] = f'Unchecked because flight cancelled'
+        result['do_update_explanation'] = f'Unchecked because flight cancelled.'
+    elif settings.external_uncheck_for_update_to_null():
+        # Uncheck updates that would make a value null/None.
+        for attrname in diff_attrs:
+            if getattr(external_flight, attrname) is None:
+                result['do_update'] = False
+                result['do_update_explanation'] = 'Unchecked for update-to-null.'
     return result
 
 def flight_diff(report_date, external_flight, internal_flight):
