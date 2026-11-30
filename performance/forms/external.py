@@ -169,11 +169,27 @@ class ExternalFlightForm(
     )
 
     tail_number = StringField()
-    origin_departure_actual_date = DateField()
-    origin_departure_actual_time = TimeField()
+    origin_departure_actual_date = DateField(
+        validators = [
+            Optional(),
+        ],
+    )
+    origin_departure_actual_time = TimeField(
+        validators = [
+            Optional(),
+        ],
+    )
 
-    destination_arrival_actual_date = DateField()
-    destination_arrival_actual_time = TimeField()
+    destination_arrival_actual_date = DateField(
+        validators = [
+            Optional(),
+        ],
+    )
+    destination_arrival_actual_time = TimeField(
+        validators = [
+            Optional(),
+        ],
+    )
 
     # Has to be nullable for updates to null fields.
     weight = IntegerField(validators=[Optional()])
