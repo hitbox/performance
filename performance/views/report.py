@@ -18,6 +18,7 @@ from performance.authorization import edit_check
 from performance.extensions import db
 from performance.forms import ReportForm
 from performance.forms import ReportVisibilityForm
+from performance.models import Delay
 
 report_bp = Blueprint('report', __name__)
 
@@ -40,11 +41,16 @@ def get_context(report):
     contract = business.summary.performance_contract_for_date(report.date)
     context['contract'] = contract
 
-    context['controllable_delay_codes'] = models.Delay.query.filter(
-        models.Delay.is_controllable,
-    ).order_by(
-        models.Delay.code,
-    ).all()
+    controllable_delay_codes_query = (
+        db.select(Delay)
+        .where(
+            Delay.is_controllable,
+        )
+        .order_by(
+            Delay.code,
+        )
+    )
+    context['controllable_delay_codes'] = db.session.scalars(controllable_delay_codes_query).all()
 
     context.update(business.summary.performance_summary(report.date, contract))
     return context
