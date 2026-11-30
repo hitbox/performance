@@ -421,3 +421,9 @@ class LegTimes(db.Model):
             'The time that an aircraft can expect to'
             ' receive start up / push back approval',
     )
+
+external_models_list = [
+    Leg,
+    LegPax,
+    LegTimes,
+]

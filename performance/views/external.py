@@ -29,6 +29,8 @@ from performance.forms import ChangesForm
 from performance.forms import QueryParametersForm
 from performance.forms import ResultsForm
 from performance.html import highlighted_sql
+from performance.models import Report
+from performance.models import external_models_list
 from performance.utils import is_gzip_file
 
 external_bp = Blueprint('external', __name__)
@@ -54,7 +56,7 @@ def update_report_from_external(report_id):
     submit a form with selected updates for differences between external
     database and this one.
     """
-    report = db.get_or_404(models.Report, report_id)
+    report = db.get_or_404(Report, report_id)
 
     results_form = None
     if request.method == 'POST':
@@ -283,12 +285,6 @@ def load(file, class_, lower_keys, ignore_unknown, commit, compressed):
     if commit:
         db.session.commit()
 
-def get_external_models():
-    return [
-        cls for name, cls in inspect.getmembers(models.external)
-        if inspect.isclass(cls) and hasattr(cls, '__table__')
-    ]
-
 @external_bp.cli.command('dump')
 @click.argument('output', type=click.Path(file_okay=False, dir_okay=True, exists=True))
 @click.option('--compress/--no-compress', default=True)
@@ -298,8 +294,6 @@ def dump(output, compress):
 
     output: OUTPUT directory for CSVs.
     """
-    external_models = get_external_models()
-
     if compress:
         open_func = gzip.open
         open_mode = 'wt'
@@ -307,7 +301,7 @@ def dump(output, compress):
         open_func = open
         open_mode = 'w'
 
-    for model in external_models:
+    for model in external_models_list:
         filename = os.path.join(output, f'{model.__tablename__}.csv')
         if compress:
             filename += '.gz'
