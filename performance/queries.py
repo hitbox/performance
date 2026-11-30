@@ -128,26 +128,17 @@ def flights_with_controllable_destination_delays(date_criteria, over_minutes):
     Select flights with controllable destination delays over given number of
     minutes, for a `date_criteria`.
     """
-    controllable_destination_delay_over_minutes = (
-        db.select(DestinationDelay)
-        .join(Delay)
-        .where(
-            Flight.id == DestinationDelay.flight_id,
-            Delay.is_controllable == True,
-            DestinationDelay.minutes > over_minutes,
-        )
-    )
-    flights_with_controllable_destination_delays_query = (
+    query = (
         db.select(Flight)
         .join(Report) # for date_criteria
         .join(FlightType)
         .where(
             date_criteria,
             FlightType.is_controllable == True,
-            controllable_destination_delay_over_minutes.exists(),
+            Flight.controllable_destination_delays_minutes > over_minutes,
         )
     )
-    return flights_with_controllable_destination_delays_query
+    return query
 
 def performance_contract_query(date):
     """
