@@ -1,3 +1,4 @@
+from flask import abort
 from flask import Blueprint
 from flask import render_template
 
@@ -48,9 +49,15 @@ def for_range(
     performance_key,
 ):
     # Report.date is enforced unique
-    report = Report.query.filter(Report.date == report_date).first_or_404()
-    contract = business.summary.performance_contract_for_date(report_date)
+    report_query = (
+        db.select(Report)
+        .where(Report.date == report_date)
+    )
+    report = db.session.scalars(report_query).one_or_none()
+    if report is None:
+        abort(404)
 
+    contract = business.summary.performance_contract_for_date(report_date)
     nested_queries = business.summary._performance_queries(report_date, contract)
 
     flight_query = nested_queries[date_range_key][performance_key]
