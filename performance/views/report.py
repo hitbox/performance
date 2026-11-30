@@ -50,7 +50,8 @@ def get_context(report):
             Delay.code,
         )
     )
-    context['controllable_delay_codes'] = db.session.scalars(controllable_delay_codes_query).all()
+    controllable_delay_codes = db.session.scalars(controllable_delay_codes_query).all()
+    context['controllable_delay_codes'] = controllable_delay_codes
 
     context.update(business.summary.performance_summary(report.date, contract))
     return context
