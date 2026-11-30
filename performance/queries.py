@@ -91,23 +91,22 @@ def month_to_date_criteria(date):
     """
     Select reports for a month to a date criteria.
     """
-    expression = db.and_(
-        db.func.date_part('year', Report.date) == date.year,
-        db.func.date_part('month', Report.date) == date.month,
-        Report.date <= date,
+    start_date = date.replace(day=1)
+    return db.and_(
+        Report.date >= start_date,
+        Report.date < date + timedelta(days=1),
     )
-    return expression
 
 def quarter_to_date_criteria(date):
     """
     Select reporots for a quarter to a date criteria.
     """
-    expression = db.and_(
-        db.func.date_part('year', Report.date) == date.year,
-        Report.date_quarter == quarter_of_date(date),
-        Report.date <= date,
+    quarter_month = ((date.month - 1) // 3) * 3 + 1
+    start_date = date.replace(month=quarter_month, day=1)
+    return db.and_(
+        Report.date >= start_date,
+        Report.date < date + timedelta(days=1)
     )
-    return expression
 
 def lanes(date_criteria):
     """
