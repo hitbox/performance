@@ -110,6 +110,7 @@ class Report(
         Group flights for this report by FlightType and sort the groups of
         flights by ETD.
         """
+        from performance.queries import add_eager_load_delays
         from .flight import Flight
 
         groups = []
@@ -128,6 +129,7 @@ class Report(
                 )
                 .order_by(Flight.origin_departure_estimated_time_or_midnight)
             )
+            stmt = add_eager_load_delays(stmt)
             flights = db.session.scalars(stmt).all()
             groups.append((flight_type, flights))
         return groups

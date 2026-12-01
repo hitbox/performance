@@ -65,19 +65,27 @@ def get_external_stmt(report_date, exclude_leg_state=_exclude_leg_state_default)
         )
     return external_stmt
 
-def get_internal_stmt(report_date):
-    internal_flights_stmt = (
+def add_eager_load_delays(query):
+    """
+    Add query options to eagerly load related delay code objects.
+    """
+    return query.options(
+        db.selectinload(Flight.origin_delays)
+            .selectinload(OriginDelay.delay),
+        db.selectinload(Flight.destination_delays)
+            .selectinload(DestinationDelay.delay)
+    )
+
+def get_internal_stmt(report_date, eager=False):
+    query = (
         db.select(Flight)
-        .options(
-            db.selectinload(Flight.origin_delays)
-                .selectinload(OriginDelay.delay),
-            db.selectinload(Flight.destination_delays)
-                .selectinload(DestinationDelay.delay)
-        )
         .join(Report)
         .where(Report.date == report_date)
     )
-    return internal_flights_stmt
+    if eager:
+        query = add_eager_load_delays(query)
+
+    return query
 
 def get_scheduled_flight_type_instance():
     stmt = (
@@ -119,7 +127,7 @@ def lanes(date_criteria):
     """
     Select flights for `date_criteria` that are considered lanes.
     """
-    stmt = (
+    query = (
         db.select(Flight)
         .join(Report) # for date_criteria
         .join(FlightType)
@@ -128,7 +136,8 @@ def lanes(date_criteria):
             FlightType.is_lane == True,
         )
     )
-    return stmt
+    query = add_eager_load_delays(query)
+    return query
 
 def flights_with_controllable_destination_delays(date_criteria, over_minutes):
     """
@@ -145,6 +154,7 @@ def flights_with_controllable_destination_delays(date_criteria, over_minutes):
             Flight.controllable_destination_delays_minutes > over_minutes,
         )
     )
+    query = add_eager_load_delays(query)
     return query
 
 def performance_contract_query(date):
